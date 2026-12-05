@@ -50,6 +50,11 @@ resource "cloudflare_record" "wildcard" {
 resource "kubernetes_namespace" "cloudflare" {
   metadata {
     name = "cloudflare"
+    labels = {
+      "pod-security.kubernetes.io/enforce" = "restricted"
+      "pod-security.kubernetes.io/audit"   = "restricted"
+      "pod-security.kubernetes.io/warn"    = "restricted"
+    }
   }
 
   depends_on = [
@@ -96,18 +101,40 @@ resource "kubernetes_daemon_set_v1" "cloudflared" {
       }
 
       spec {
+        automount_service_account_token = false
+
+        security_context {
+          run_as_non_root = true
+          run_as_user     = 65532
+          run_as_group    = 65532
+
+          seccomp_profile {
+            type = "RuntimeDefault"
+          }
+        }
+
         container {
           name  = "cloudflared"
-          image = "cloudflare/cloudflared:2026.11.1"
+          image = "cloudflare/cloudflared:2026.11.2"
           args = [
             "tunnel",
             "--no-autoupdate",
+            "--post-quantum",
             "--metrics",
             "0.0.0.0:2000",
             "run",
             "--token",
             "$(TUNNEL_TOKEN)"
           ]
+
+          security_context {
+            allow_privilege_escalation = false
+            read_only_root_filesystem  = true
+
+            capabilities {
+              drop = ["ALL"]
+            }
+          }
 
           env {
             name = "TUNNEL_TOKEN"
