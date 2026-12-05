@@ -130,6 +130,7 @@ resource "kubernetes_daemon_set_v1" "cloudflared" {
           security_context {
             allow_privilege_escalation = false
             read_only_root_filesystem  = true
+            run_as_non_root            = true
 
             capabilities {
               drop = ["ALL"]
