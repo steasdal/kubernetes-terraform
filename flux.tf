@@ -24,5 +24,7 @@ resource "flux_bootstrap_git" "this" {
     helm_release.envoy_gateway_config
   ]
 
-  path = var.flux_target_path
+  path               = var.flux_target_path
+  version            = "v2.10.1"
+  embedded_manifests = false
 }
