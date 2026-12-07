@@ -115,7 +115,7 @@ resource "kubernetes_daemon_set_v1" "cloudflared" {
 
         container {
           name  = "cloudflared"
-          image = "cloudflare/cloudflared:2026.11.2"
+          image = "cloudflare/cloudflared:2026.12.0"
           args = [
             "tunnel",
             "--no-autoupdate",
