@@ -266,6 +266,8 @@ resource "terraform_data" "truenas_static_volumes" {
     "redis-8-data",
     "victoria-metrics-data",
     "victoria-logs-data",
+    "plex-config",
+    "plex-media",
   ]
 
   depends_on = [
@@ -294,10 +296,17 @@ resource "terraform_data" "truenas_static_volumes" {
 
         echo "==> Checking TrueNAS NFS dataset $${dataset}..."
         if [ "$(curl -sk -H "Authorization: Bearer $${API_KEY}" "$${TRUENAS_URL}/pool/dataset?id=$${dataset_enc}" | jq 'length')" -eq 0 ]; then
-          echo "    Creating NFS ZFS dataset $${dataset} ($${quota_bytes} bytes)..."
-          curl -sk -X POST -H "Authorization: Bearer $${API_KEY}" -H "Content-Type: application/json" \
-            "$${TRUENAS_URL}/pool/dataset" \
-            -d "{\"name\":\"$${dataset}\",\"type\":\"FILESYSTEM\",\"refquota\":$${quota_bytes},\"atime\":\"OFF\"}" >/dev/null
+          if [ "$${quota_bytes}" -gt 0 ]; then
+            echo "    Creating NFS ZFS dataset $${dataset} ($${quota_bytes} bytes)..."
+            curl -sk -X POST -H "Authorization: Bearer $${API_KEY}" -H "Content-Type: application/json" \
+              "$${TRUENAS_URL}/pool/dataset" \
+              -d "{\"name\":\"$${dataset}\",\"type\":\"FILESYSTEM\",\"refquota\":$${quota_bytes},\"atime\":\"OFF\"}" >/dev/null
+          else
+            echo "    Creating NFS ZFS dataset $${dataset} (uncapped)..."
+            curl -sk -X POST -H "Authorization: Bearer $${API_KEY}" -H "Content-Type: application/json" \
+              "$${TRUENAS_URL}/pool/dataset" \
+              -d "{\"name\":\"$${dataset}\",\"type\":\"FILESYSTEM\",\"atime\":\"OFF\"}" >/dev/null
+          fi
 
           curl -sk -X POST -H "Authorization: Bearer $${API_KEY}" -H "Content-Type: application/json" \
             "$${TRUENAS_URL}/filesystem/setperm" \
@@ -405,11 +414,13 @@ resource "terraform_data" "truenas_static_volumes" {
       # Ensure all fixed-name TrueNAS volumes & shares exist:
       ensure_nfs_volume    "owncloud-data"         1649267441664  #  1.5 TiB
       ensure_nfs_volume    "wyze-bridge-config"       1073741824  #   1 GiB
+      ensure_nfs_volume    "plex-media"                        0  # Uncapped (3+ TiB media library)
       ensure_nvmeof_volume "postgres-data"           21474836480  #  20 GiB
       ensure_nvmeof_volume "minio-data"              26843545600  #  25 GiB
       ensure_nvmeof_volume "redis-8-data"             1073741824  #   1 GiB
       ensure_nvmeof_volume "victoria-metrics-data"   21474836480  #  20 GiB
       ensure_nvmeof_volume "victoria-logs-data"      21474836480  #  20 GiB
+      ensure_nvmeof_volume "plex-config"             53687091200  #  50 GiB
 
       echo "==> All static TrueNAS volumes and shares verified!"
     EOT
