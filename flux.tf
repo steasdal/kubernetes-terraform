@@ -25,6 +25,6 @@ resource "flux_bootstrap_git" "this" {
   ]
 
   path               = var.flux_target_path
-  version            = "v2.10.1"
+  version            = "v2.10.2"
   embedded_manifests = false
 }
