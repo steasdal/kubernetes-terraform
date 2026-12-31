@@ -261,6 +261,8 @@ resource "terraform_data" "truenas_static_volumes" {
   triggers_replace = [
     "owncloud-data",
     "wyze-bridge-config",
+    "wyzegrid-dev-data",
+    "wyzegrid-data",
     "postgres-data",
     "minio-data",
     "redis-8-data",
@@ -414,6 +416,8 @@ resource "terraform_data" "truenas_static_volumes" {
       # Ensure all fixed-name TrueNAS volumes & shares exist:
       ensure_nfs_volume    "owncloud-data"         1649267441664  #  1.5 TiB
       ensure_nfs_volume    "wyze-bridge-config"       1073741824  #   1 GiB
+      ensure_nfs_volume    "wyzegrid-dev-data"        1073741824  #   1 GiB
+      ensure_nfs_volume    "wyzegrid-data"            1073741824  #   1 GiB
       ensure_nfs_volume    "plex-media"                        0  # Uncapped (3+ TiB media library)
       ensure_nvmeof_volume "postgres-data"           21474836480  #  20 GiB
       ensure_nvmeof_volume "minio-data"              26843545600  #  25 GiB
